@@ -71,26 +71,26 @@ class TranscriptParser:
         messages = []
         path = Path(transcript_path)
         
-        if not path.exists():
-            logger.error(f"Transcript file not found: {transcript_path}")
-            return messages
-        
         logger.info(f"📖 Parsing transcript: {transcript_path}")
         
-        with open(path, 'r', encoding='utf-8') as f:
-            for line_num, line in enumerate(f, 1):
-                line = line.strip()
-                if not line:
-                    continue
-                    
-                try:
-                    entry = json.loads(line)
-                    message = self._extract_message(entry)
-                    if message:
-                        messages.append(message)
-                except json.JSONDecodeError as e:
-                    logger.warning(f"Line {line_num}: Failed to parse JSON: {e}")
-                    continue
+        try:
+            with open(path, 'r', encoding='utf-8') as f:
+                for line_num, line in enumerate(f, 1):
+                    line = line.strip()
+                    if not line:
+                        continue
+                        
+                    try:
+                        entry = json.loads(line)
+                        message = self._extract_message(entry)
+                        if message:
+                            messages.append(message)
+                    except json.JSONDecodeError as e:
+                        logger.warning(f"Line {line_num}: Failed to parse JSON: {e}")
+                        continue
+        except FileNotFoundError:
+            logger.error(f"Transcript file not found: {transcript_path}")
+            return messages
         
         logger.info(f"✅ Parsed {len(messages)} messages from transcript")
         return messages

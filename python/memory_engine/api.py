@@ -381,15 +381,6 @@ class MemoryAPIWithCurator:
                 from .transcript_curator import TranscriptCurator
                 import os
                 
-                # Validate transcript exists
-                if not os.path.exists(request.transcript_path):
-                    return TranscriptCurationResponse(
-                        success=False,
-                        trigger=request.trigger,
-                        memories_curated=0,
-                        message=f"Transcript not found: {request.transcript_path}"
-                    )
-                
                 # Create curator with specified method
                 curator = TranscriptCurator(method=request.curation_method)
                 
