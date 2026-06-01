@@ -13,12 +13,15 @@ from pathlib import Path
 from typing import List, Optional
 
 
+ALLOWED_CURATOR_COMMANDS = {"claude", "./claude", "one-claude", "gemini"}
+
+
 def get_claude_command() -> str:
     """
     Get the path to the Claude CLI command.
     
     Checks in order:
-    1. CURATOR_COMMAND environment variable (explicit override)
+    1. CURATOR_COMMAND environment variable (explicit override, validated)
     2. ~/.claude/local/claude (standard Claude Code installation)
     3. 'claude' (fallback to PATH)
     
@@ -27,6 +30,14 @@ def get_claude_command() -> str:
     # Check for explicit override
     env_command = os.getenv("CURATOR_COMMAND")
     if env_command:
+        # Validate against allowed binary names to prevent env var injection
+        import shutil
+        binary_name = env_command.strip().split()[0] if env_command.strip() else ""
+        if binary_name not in ALLOWED_CURATOR_COMMANDS and shutil.which(binary_name) is None:
+            raise ValueError(
+                f"Invalid CURATOR_COMMAND: {env_command!r}. "
+                f"Must be one of {sorted(ALLOWED_CURATOR_COMMANDS)} or a valid path."
+            )
         return env_command
     
     # Check standard Claude Code installation path (works for any user)
